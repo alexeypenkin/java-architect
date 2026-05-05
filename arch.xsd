@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="https://java-architect.org/arch/v1"
+           xmlns="https://java-architect.org/arch/v1"
+           elementFormDefault="qualified">
+
+  <!--
+    Per-class architecture artefact schema.
+    One file per class; root element is <class>.
+    Path under arch/ mirrors the Java package hierarchy.
+    Element ordering inside <class> is fixed for diff-stable output.
+  -->
+
+  <xs:element name="class" type="ClassType"/>
+
+  <xs:complexType name="ClassType">
+    <xs:sequence>
+      <xs:element name="intent"    type="ProseType"   minOccurs="0"/>
+      <xs:element name="extends"   type="TypeRefType" minOccurs="0"/>
+      <xs:element name="implements" type="TypeRefType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="depends"   type="DependsType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="invariant" type="ProseType"   minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="operation" type="OperationType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id"         type="ClassIdType"   use="required"/>
+    <xs:attribute name="fqn"        type="FqnType"       use="required"/>
+    <xs:attribute name="file"       type="xs:string"     use="required"/>
+    <xs:attribute name="kind"       type="ClassKindType" use="required"/>
+    <xs:attribute name="stereotype" type="StereotypeType" default="None"/>
+    <xs:attribute name="tx"         type="TxType"        default="NONE"/>
+    <xs:attribute name="visibility" type="VisibilityType" default="public"/>
+    <xs:attribute name="abstract"   type="xs:boolean"    default="false"/>
+    <xs:attribute name="sealed"     type="xs:boolean"    default="false"/>
+    <xs:attribute name="confidence" type="ConfidenceType" default="exact"/>
+  </xs:complexType>
+
+  <xs:complexType name="OperationType">
+    <xs:sequence>
+      <xs:element name="signature" type="xs:string"/>
+      <xs:element name="summary"   type="ProseType"   minOccurs="0"/>
+      <xs:element name="pre"       type="ProseType"   minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="post"      type="ProseType"   minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="effects"   type="ProseType"   minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="throws"    type="ThrowsType"  minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="example"   type="ProseType"   minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id"         type="OperationIdType" use="required"/>
+    <xs:attribute name="name"       type="xs:string"   use="required"/>
+    <xs:attribute name="visibility" type="VisibilityType" default="public"/>
+    <xs:attribute name="static"     type="xs:boolean"  default="false"/>
+    <xs:attribute name="abstract"   type="xs:boolean"  default="false"/>
+    <xs:attribute name="tx"         type="TxType"      default="INHERIT"/>
+    <xs:attribute name="api"        type="xs:string"   use="optional"/>
+    <xs:attribute name="confidence" type="ConfidenceType" default="exact"/>
+  </xs:complexType>
+
+  <xs:complexType name="DependsType">
+    <xs:attribute name="on"   type="FqnType" use="required"/>
+    <xs:attribute name="kind" type="DependencyKindType" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="ThrowsType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="type" type="FqnType" use="required"/>
+        <xs:attribute name="when" type="xs:string" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TypeRefType">
+    <xs:attribute name="fqn" type="FqnType" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ProseType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="confidence" type="ConfidenceType" default="exact"/>
+        <xs:attribute name="source"     type="ProseSourceType" default="javadoc"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Identifier patterns -->
+  <xs:simpleType name="ClassIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="cls:[A-Za-z_$][A-Za-z0-9_$.]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="OperationIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="op:[A-Za-z_$][A-Za-z0-9_$.]*\#[A-Za-z_$][A-Za-z0-9_$]*\([^)]*\)"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FqnType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z_$][A-Za-z0-9_$.]*(&lt;.*&gt;)?(\[\])*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Enumerations -->
+  <xs:simpleType name="ClassKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="class"/>
+      <xs:enumeration value="interface"/>
+      <xs:enumeration value="enum"/>
+      <xs:enumeration value="record"/>
+      <xs:enumeration value="annotation"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="StereotypeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None"/>
+      <xs:enumeration value="ApplicationService"/>
+      <xs:enumeration value="DomainService"/>
+      <xs:enumeration value="Repository"/>
+      <xs:enumeration value="Controller"/>
+      <xs:enumeration value="RestController"/>
+      <xs:enumeration value="Entity"/>
+      <xs:enumeration value="ValueObject"/>
+      <xs:enumeration value="Embeddable"/>
+      <xs:enumeration value="MappedSuperclass"/>
+      <xs:enumeration value="EventHandler"/>
+      <xs:enumeration value="Configuration"/>
+      <xs:enumeration value="Component"/>
+      <xs:enumeration value="Aspect"/>
+      <xs:enumeration value="Factory"/>
+      <xs:enumeration value="Dto"/>
+      <xs:enumeration value="Exception"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TxType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="NONE"/>
+      <xs:enumeration value="INHERIT"/>
+      <xs:enumeration value="REQUIRED"/>
+      <xs:enumeration value="REQUIRES_NEW"/>
+      <xs:enumeration value="SUPPORTS"/>
+      <xs:enumeration value="MANDATORY"/>
+      <xs:enumeration value="NEVER"/>
+      <xs:enumeration value="NOT_SUPPORTED"/>
+      <xs:enumeration value="READ_ONLY"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="VisibilityType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="public"/>
+      <xs:enumeration value="protected"/>
+      <xs:enumeration value="package"/>
+      <xs:enumeration value="private"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DependencyKindType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="injected"/>
+      <xs:enumeration value="composed"/>
+      <xs:enumeration value="associated"/>
+      <xs:enumeration value="static"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ConfidenceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="exact"/>
+      <xs:enumeration value="inferred"/>
+      <xs:enumeration value="auto"/>
+      <xs:enumeration value="manual"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ProseSourceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="javadoc"/>
+      <xs:enumeration value="annotation"/>
+      <xs:enumeration value="inferred"/>
+      <xs:enumeration value="llm"/>
+      <xs:enumeration value="architect"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

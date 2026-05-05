@@ -1,0 +1,6 @@
+{
+  "name": "self-document",
+  "version": "0.1.0",
+  "description": "Documents a Java codebase class-by-class with Javadoc + java-architect contract tags (@intent, @invariant, @pre, @post, @effect, @example) using parallel sub-agents.",
+  "keywords": ["java", "javadoc", "documentation", "java-architect", "spec-driven"]
+}

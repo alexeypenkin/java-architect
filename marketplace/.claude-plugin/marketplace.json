@@ -1,0 +1,14 @@
+{
+  "name": "java-architect",
+  "description": "Plugins that work with the java-architect contract artefact.",
+  "owner": {
+    "name": "java-architect"
+  },
+  "plugins": [
+    {
+      "name": "self-document",
+      "source": "./plugins/self-document",
+      "description": "Add Javadoc with java-architect contract tags to a Java codebase, in parallel."
+    }
+  ]
+}
